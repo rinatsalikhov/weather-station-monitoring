@@ -1,0 +1,44 @@
+name: meteo-monitoring
+
+services:
+  # Scrapes the ESP32's native Prometheus endpoint and stores the history.
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: meteo-prometheus
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/etc/prometheus/entrypoint.sh"]
+    command:
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${RETENTION_TIME:-1y}
+      - --web.enable-lifecycle
+    environment:
+      DEVICE_TARGET: "${DEVICE_TARGET:-192.168.1.133:80}"
+      SCRAPE_INTERVAL: "${SCRAPE_INTERVAL:-60s}"
+    volumes:
+      - ./prometheus/prometheus.yml.tmpl:/etc/prometheus/prometheus.yml.tmpl:ro
+      - ./prometheus/entrypoint.sh:/etc/prometheus/entrypoint.sh:ro
+      - ./data/prometheus:/prometheus
+    tmpfs:
+      - /tmp
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+
+  # Graphs: the provisioned "Meteo overview" dashboard is the home page.
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: meteo-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/meteo.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./data/grafana:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"

@@ -1,0 +1,5 @@
+.env
+backup/
+data/
+*.log
+scratch/
