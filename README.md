@@ -1,8 +1,12 @@
 # Meteo monitoring
 
-Docker-based monitoring for an ESP32 weather sensor. The device exposes its
-readings in native Prometheus format, so Prometheus scrapes it directly, stores
-the history, and Grafana graphs temperature, pressure and humidity.
+<p align="center">
+  <img src="img/weather_device.png" alt="ESP32 weather station device" width="480">
+</p>
+
+This project aggregates telemetry from this physical [ESP32 weather station](https://github.com/rinatsalikhov/weather-station-firmware), storing its temperature, humidity, and pressure readings over time and visualizing them with Prometheus and Grafana.
+
+Docker-based monitoring for the sensor's native Prometheus endpoint: Prometheus scrapes the device directly, stores the history, and Grafana graphs the readings.
 
 | Grafana dashboard | Prometheus |
 |---|---|
