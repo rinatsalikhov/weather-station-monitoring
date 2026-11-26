@@ -4,6 +4,11 @@ Docker-based monitoring for an ESP32 weather sensor. The device exposes its
 readings in native Prometheus format, so Prometheus scrapes it directly, stores
 the history, and Grafana graphs temperature, pressure and humidity.
 
+| Grafana dashboard | Prometheus |
+|---|---|
+| ![Grafana Meteo overview dashboard showing temperature, pressure, humidity and history graphs](img/grafana_sample.png) | ![Prometheus view showing the meteo target and scraped metrics](img/prometheus_sample.png) |
+| *Meteo overview: live readings and 24-hour temperature, pressure, and humidity graphs.* | *Prometheus scraping the ESP32 `/metrics` endpoint and storing the time series.* |
+
 ```
 ESP32 (http://192.168.1.133/metrics)
         │  Prometheus scrape, once per SCRAPE_INTERVAL (default 60 s)
