@@ -27,6 +27,8 @@ There is no exporter container: the firmware already serves
 `text/plain; version=0.0.4` on `/metrics`, so Prometheus can use the device as
 a scrape target as-is.
 
+All persistent data is stored in `./data/` next to `docker-compose.yml` (Prometheus TSDB in `./data/prometheus`, Grafana DB in `./data/grafana`), so copying the whole project folder moves the stack and its history together.
+
 ## Quick start
 
 Requirements: Docker Engine with Compose v2 (on Windows: Docker Desktop and
