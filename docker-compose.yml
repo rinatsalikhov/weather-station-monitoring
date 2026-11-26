@@ -2,23 +2,29 @@ name: meteo-monitoring
 
 services:
   # Scrapes the ESP32's native Prometheus endpoint and stores the history.
+  # No exporter is needed: the device already exposes /metrics directly.
   prometheus:
     image: prom/prometheus:v2.55.1
     container_name: meteo-prometheus
     restart: unless-stopped
+    # Renders prometheus.yml from the template with values from .env.
     entrypoint: ["/bin/sh", "/etc/prometheus/entrypoint.sh"]
     command:
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=${RETENTION_TIME:-1y}
       - --web.enable-lifecycle
     environment:
+      # The device metrics endpoint, host:port (default port 80).
       DEVICE_TARGET: "${DEVICE_TARGET:-192.168.1.133:80}"
+      # How often the device is polled; also the sample interval in the TSDB.
       SCRAPE_INTERVAL: "${SCRAPE_INTERVAL:-60s}"
     volumes:
       - ./prometheus/prometheus.yml.tmpl:/etc/prometheus/prometheus.yml.tmpl:ro
       - ./prometheus/entrypoint.sh:/etc/prometheus/entrypoint.sh:ro
+      # History lives in the project folder so the whole folder can be moved.
       - ./data/prometheus:/prometheus
     tmpfs:
+      # Writable location for the rendered config (container runs as nobody).
       - /tmp
     ports:
       - "${PROMETHEUS_PORT:-9090}:9090"
@@ -39,6 +45,7 @@ services:
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/meteo.json
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      # Database, users, UI edits: also inside the project folder.
       - ./data/grafana:/var/lib/grafana
     ports:
       - "${GRAFANA_PORT:-3000}:3000"
